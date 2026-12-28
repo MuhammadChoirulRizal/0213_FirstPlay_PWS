@@ -1,8 +1,9 @@
 const { Sequelize } = require("sequelize");
+const pg = require("pg");
 const configAll = require("../config/config");
 
 const env = process.env.NODE_ENV || "development";
-const config = configAll[env] || configAll.development;
+const config = { ...(configAll[env] || configAll.development), dialectModule: pg };
 
 let sequelize;
 const connectionUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
