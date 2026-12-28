@@ -314,6 +314,7 @@ async function loadBookings() {
     tbody.innerHTML = (res.data || []).map((b) => `
       <tr>
         <td><strong>${b.kode_booking}</strong></td>
+        <td>${b.user?.nama || "-"}</td>
         <td>${b.movie?.judul || "-"}</td>
         <td>${b.nama_ruang}</td>
         <td>${b.tanggal_tayang} • ${String(b.jam_tayang).slice(0, 5)}</td>
