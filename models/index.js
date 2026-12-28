@@ -8,6 +8,7 @@ const config = { ...(configAll[env] || configAll.development), dialectModule: pg
 let sequelize;
 const rawUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (rawUrl) {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
   const cleanUrl = rawUrl.replace(/([?&])sslmode=[^&]*(&|$)/, "$1").replace(/[?&]$/, "");
   sequelize = new Sequelize(cleanUrl, {
     ...config,
