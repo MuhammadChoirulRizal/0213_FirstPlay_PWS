@@ -40,7 +40,7 @@ app.use("/api", async (req, res, next) => {
     console.error("Database initialization failed:", error.message);
     databasePromise = null;
     return res.status(500).json({
-      message: "Database initialization failed. Pastikan PostgreSQL / DATABASE_URL sudah dikonfigurasi di .env",
+      message: `Database initialization failed: ${error.message}`,
     });
   }
 });
