@@ -220,10 +220,12 @@
         <input type="time" id="bookTime" required />
         <label>Pilih Film / Layanan</label>
         <select id="bookMovie" required></select>
-        <label>Nomor Kursi (pisahkan koma, mis. A1,A2)</label>
-        <input type="text" id="bookSeats" value="A1,A2" required />
-        <label>Jumlah Kursi</label>
-        <input type="number" id="bookSeatCount" value="2" min="1" required />
+        <label>Pilih Kursi (seperti bioskop)</label>
+        <div class="seat-screen">LAYAR / SCREEN</div>
+        <div id="seatGrid" class="seat-grid"></div>
+        <input type="hidden" id="bookSeats" required />
+        <label>Jumlah Kursi Terpilih</label>
+        <input type="number" id="bookSeatCount" value="0" min="1" readonly />
         <button type="submit" class="btn btn-primary" style="margin-top: 6px;">Konfirmasi Booking</button>
       </form>
     </div>

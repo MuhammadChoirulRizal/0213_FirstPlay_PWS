@@ -226,12 +226,51 @@ document.getElementById("movieSearch").oninput = loadMovies;
 document.getElementById("movieCategoryFilter").onchange = loadMovies;
 
 // Booking Modal
+let selectedSeats = [];
+
+function renderSeatGrid(kapasitas = 8) {
+  selectedSeats = [];
+  document.getElementById("bookSeats").value = "";
+  document.getElementById("bookSeatCount").value = 0;
+
+  const grid = document.getElementById("seatGrid");
+  const rows = ["A", "B", "C", "D"];
+  const seats = [];
+  for (let i = 0; i < kapasitas; i++) {
+    const row = rows[Math.floor(i / 4)] || "E";
+    const num = (i % 4) + 1;
+    seats.push(`${row}${num}`);
+  }
+
+  grid.innerHTML = seats
+    .map((s) => `<button type="button" class="seat-btn" data-seat="${s}">${s}</button>`)
+    .join("");
+
+  grid.querySelectorAll(".seat-btn").forEach((btn) => {
+    btn.onclick = () => {
+      const seat = btn.dataset.seat;
+      if (selectedSeats.includes(seat)) {
+        selectedSeats = selectedSeats.filter((x) => x !== seat);
+        btn.classList.remove("selected");
+      } else {
+        selectedSeats.push(seat);
+        btn.classList.add("selected");
+      }
+      document.getElementById("bookSeats").value = selectedSeats.join(",");
+      document.getElementById("bookSeatCount").value = selectedSeats.length;
+    };
+  });
+}
+
 window.openBookingModal = (idCat, room, date, time) => {
   if (!currentUser) {
     showToast("Silakan login terlebih dahulu untuk memesan ruangan");
     document.getElementById("authModal").classList.remove("hidden");
     return;
   }
+  const cat = cachedCategories.find((c) => c.id_category === idCat);
+  renderSeatGrid(cat ? cat.kapasitas : 8);
+
   document.getElementById("bookCategoryId").value = idCat;
   document.getElementById("bookRoom").value = room;
   document.getElementById("bookDate").value = date;

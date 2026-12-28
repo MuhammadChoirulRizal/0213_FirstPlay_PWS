@@ -308,4 +308,39 @@ label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
   font-size: 0.88rem;
   z-index: 100;
 }
+.seat-screen {
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  padding: 5px;
+  border-top: 3px solid var(--primary);
+  border-radius: 50% 50% 0 0;
+  margin: 4px 0 6px;
+}
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.seat-btn {
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.seat-btn:hover { border-color: var(--primary); }
+.seat-btn.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
 .hidden { display: none !important; }
