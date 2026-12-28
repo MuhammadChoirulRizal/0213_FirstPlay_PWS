@@ -268,6 +268,10 @@ window.openBookingModal = (idCat, room, date, time) => {
     document.getElementById("authModal").classList.remove("hidden");
     return;
   }
+  if (currentUser.role === "ADMIN") {
+    showToast("Admin hanya mengelola & mengonfirmasi pesanan. Gunakan akun Customer untuk memesan.");
+    return;
+  }
   const cat = cachedCategories.find((c) => c.id_category === idCat);
   renderSeatGrid(cat ? cat.kapasitas : 8);
 

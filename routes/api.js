@@ -43,7 +43,7 @@ router.delete("/movies/:id", authenticateToken, authorizeRoles("ADMIN"), movieCo
 
 // 5. Papan Jadwal & Manajemen Data Bookings (CRUDS)
 router.get("/schedule", bookingController.getScheduleBoard);
-router.post("/bookings", authenticateToken, bookingController.createBooking);
+router.post("/bookings", authenticateToken, authorizeRoles("CUSTOMER"), bookingController.createBooking);
 router.get("/bookings", authenticateToken, bookingController.getAllBookings);
 router.get("/bookings/:id", authenticateToken, bookingController.getBookingById);
 router.put("/bookings/:id", authenticateToken, bookingController.updateBooking);
