@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FirstPlay — Private Room &amp; Cinema Lounge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div>
+        <h1>FirstPlay</h1>
+        <small>Private Room &amp; Cinema Lounge</small>
+      </div>
+    </div>
+
+    <nav class="nav-links" id="navLinks">
+      <button class="nav-btn active" data-tab="schedule">Papan Jadwal</button>
+      <button class="nav-btn" data-tab="movies">Katalog Movies</button>
+      <button class="nav-btn auth-only hidden" data-tab="bookings">Bookings</button>
+      <button class="nav-btn admin-only hidden" data-tab="admin">Admin CRUDS</button>
+      <a class="nav-link" href="/api-docs" target="_blank">Swagger API ↗</a>
+    </nav>
+
+    <div class="auth-area" id="authArea">
+      <button class="btn btn-primary" id="btnOpenAuth">Login / Register</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div class="hero-text">
+        <span class="hero-pill">OPEN DAILY • 10:00 – 03:00 WIB</span>
+        <h2>Booking Ruang Nonton &amp; Gaming Privat Tanpa Antre</h2>
+        <p class="muted">Pilih ruangan VIP atau Chapter Sofa, cek ketersediaan slot 30 menit secara real-time, dan nikmati film atau konsol favoritmu.</p>
+      </div>
+      <div class="hero-legend">
+        <div class="legend-item"><span class="dot dot-free"></span> Tersedia (Klik untuk pesan)</div>
+        <div class="legend-item"><span class="dot dot-booked"></span> Terpesan</div>
+      </div>
+    </section>
+
+    <!-- Tab: Papan Jadwal -->
+    <section id="tab-schedule" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Papan Jadwal Ruangan</h2>
+          <p class="muted">Geser ke samping untuk melihat seluruh slot waktu hingga 03:00.</p>
+        </div>
+        <div class="controls">
+          <input type="date" id="scheduleDate" />
+          <button class="btn btn-secondary" id="btnRefreshSchedule">Muat Jadwal</button>
+        </div>
+      </div>
+      <div class="schedule-wrapper">
+        <table class="schedule-table" id="scheduleTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab: Katalog Movies -->
+    <section id="tab-movies" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Katalog Layanan Tontonan</h2>
+          <p class="muted">Film, serial streaming, dan game konsol yang tersedia di FirstPlay.</p>
+        </div>
+        <div class="controls">
+          <input type="text" id="movieSearch" placeholder="Cari judul atau sinopsis..." />
+          <select id="movieCategoryFilter">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="moviesGrid"></div>
+    </section>
+
+    <!-- Tab: Bookings -->
+    <section id="tab-bookings" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Manajemen &amp; Riwayat Bookings</h2>
+          <p class="muted">Pantau kode booking, status konfirmasi, dan pembayaran.</p>
+        </div>
+        <div class="controls">
+          <input type="text" id="bookingSearch" placeholder="Cari kode booking / ruangan..." />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="bookingsTable">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Film</th>
+              <th>Ruangan</th>
+              <th>Tanggal &amp; Jam</th>
+              <th>Kursi</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab: Admin CRUDS -->
+    <section id="tab-admin" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Admin CRUDS Panel</h2>
+          <p class="muted">Kelola kategori ruangan, katalog film, dan data pengguna.</p>
+        </div>
+        <div class="controls">
+          <button class="btn btn-secondary admin-sub-btn active" data-sub="categories">Categories</button>
+          <button class="btn btn-secondary admin-sub-btn" data-sub="movies">Movies</button>
+          <button class="btn btn-secondary admin-sub-btn" data-sub="users">Users</button>
+        </div>
+      </div>
+
+      <!-- Admin Categories -->
+      <div id="admin-categories" class="admin-sub-panel active">
+        <form id="formCategory" class="card form-grid">
+          <h3>Tambah Kategori Ruangan</h3>
+          <input type="text" id="catNama" placeholder="Nama Kategori (mis. VIP 1-8)" required />
+          <input type="number" id="catKapasitas" placeholder="Kapasitas Kursi" required />
+          <input type="number" id="catHarga" placeholder="Harga per Kursi (Rp)" required />
+          <input type="text" id="catFasilitas" placeholder="Fasilitas (mis. PS5, Netflix, YouTube)" />
+          <select id="catRokok">
+            <option value="NON-SMOKING">NON-SMOKING</option>
+            <option value="VAPE ONLY">VAPE ONLY</option>
+            <option value="SMOKING">SMOKING</option>
+          </select>
+          <input type="text" id="catRooms" placeholder="Daftar Ruangan (VIP 1, VIP 2)" />
+          <textarea id="catDeskripsi" placeholder="Deskripsi kategori..."></textarea>
+          <button type="submit" class="btn btn-primary">Simpan Kategori</button>
+        </form>
+        <div id="adminCategoriesList" class="list-cards"></div>
+      </div>
+
+      <!-- Admin Movies -->
+      <div id="admin-movies" class="admin-sub-panel">
+        <form id="formMovie" class="card form-grid">
+          <h3>Tambah Film / Layanan Tontonan</h3>
+          <input type="text" id="movJudul" placeholder="Judul Film" required />
+          <input type="number" id="movDurasi" placeholder="Durasi (menit)" required />
+          <select id="movCategory" required></select>
+          <select id="movRating">
+            <option value="SU">SU</option>
+            <option value="13+">13+</option>
+            <option value="17+">17+</option>
+          </select>
+          <input type="text" id="movPosterUrl" placeholder="URL Poster (opsional)" />
+          <input type="file" id="movPosterFile" accept="image/*" />
+          <textarea id="movSinopsis" placeholder="Sinopsis..."></textarea>
+          <button type="submit" class="btn btn-primary">Simpan Film</button>
+        </form>
+        <div id="adminMoviesList" class="list-cards"></div>
+      </div>
+
+      <!-- Admin Users -->
+      <div id="admin-users" class="admin-sub-panel">
+        <div class="controls" style="margin-bottom: 14px;">
+          <input type="text" id="adminUserSearch" placeholder="Cari user (nama/email)..." />
+        </div>
+        <div id="adminUsersList" class="list-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Auth -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-content">
+      <button class="modal-close" id="closeAuthModal">×</button>
+      <div class="tabs-inline">
+        <button class="tab-inline active" data-auth="login">Login</button>
+        <button class="tab-inline" data-auth="register">Register</button>
+      </div>
+      <form id="formLogin" class="auth-form">
+        <input type="email" id="loginEmail" placeholder="Email" required />
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <button type="submit" class="btn btn-primary">Masuk</button>
+      </form>
+      <form id="formRegister" class="auth-form hidden">
+        <input type="text" id="regNama" placeholder="Nama Lengkap" required />
+        <input type="email" id="regEmail" placeholder="Email" required />
+        <input type="text" id="regTelepon" placeholder="No. Telepon" />
+        <input type="password" id="regPassword" placeholder="Password (min. 6 karakter)" required />
+        <button type="submit" class="btn btn-primary">Daftar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Booking -->
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-content">
+      <button class="modal-close" id="closeBookingModal">×</button>
+      <h3 style="margin-bottom: 14px;">Buat Pemesanan Ruangan</h3>
+      <form id="formBooking" class="auth-form">
+        <input type="hidden" id="bookCategoryId" />
+        <label>Ruangan</label>
+        <input type="text" id="bookRoom" readonly />
+        <label>Tanggal Tayang</label>
+        <input type="date" id="bookDate" required />
+        <label>Jam Mulai</label>
+        <input type="time" id="bookTime" required />
+        <label>Pilih Film / Layanan</label>
+        <select id="bookMovie" required></select>
+        <label>Nomor Kursi (pisahkan koma, mis. A1,A2)</label>
+        <input type="text" id="bookSeats" value="A1,A2" required />
+        <label>Jumlah Kursi</label>
+        <input type="number" id="bookSeatCount" value="2" min="1" required />
+        <button type="submit" class="btn btn-primary" style="margin-top: 6px;">Konfirmasi Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
