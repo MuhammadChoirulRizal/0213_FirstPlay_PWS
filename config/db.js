@@ -4,35 +4,35 @@ const db = require("../models");
 async function seedIfEmpty() {
   const { User, Category, Movie } = db;
   const userCount = await User.count();
-  if (userCount > 0) return;
+  if (userCount === 0) {
+    const adminPass = await bcrypt.hash("admin123", 10);
+    await User.findOrCreate({
+      where: { email: "admin@firstplay.id" },
+      defaults: {
+        nama: "Admin FirstPlay",
+        email: "admin@firstplay.id",
+        no_telepon: "081200000001",
+        password_hash: adminPass,
+        role: "ADMIN",
+        status_akun: "AKTIF",
+        metadata: { jabatan: "Operator Utama" },
+      },
+    });
 
-  const adminPass = await bcrypt.hash("admin123", 10);
-  await User.findOrCreate({
-    where: { email: "admin@firstplay.id" },
-    defaults: {
-      nama: "Admin FirstPlay",
-      email: "admin@firstplay.id",
-      no_telepon: "081200000001",
-      password_hash: adminPass,
-      role: "ADMIN",
-      status_akun: "AKTIF",
-      metadata: { jabatan: "Operator Utama" },
-    },
-  });
-
-  const custPass = await bcrypt.hash("customer123", 10);
-  await User.findOrCreate({
-    where: { email: "customer@firstplay.id" },
-    defaults: {
-      nama: "Rizal Customer",
-      email: "customer@firstplay.id",
-      no_telepon: "081200000002",
-      password_hash: custPass,
-      role: "CUSTOMER",
-      status_akun: "AKTIF",
-      metadata: { member: "Reguler" },
-    },
-  });
+    const custPass = await bcrypt.hash("customer123", 10);
+    await User.findOrCreate({
+      where: { email: "customer@firstplay.id" },
+      defaults: {
+        nama: "Rizal Customer",
+        email: "customer@firstplay.id",
+        no_telepon: "081200000002",
+        password_hash: custPass,
+        role: "CUSTOMER",
+        status_akun: "AKTIF",
+        metadata: { member: "Reguler" },
+      },
+    });
+  }
 
   const categoriesData = [
     {
@@ -111,6 +111,46 @@ async function seedIfEmpty() {
       id_category: createdCategories["ROOF AC"].id_category,
       status_tayang: "AKTIF",
       metadata: { genre: "Animation, Action", platform: "Netflix" },
+    },
+    {
+      judul: "Dune: Part Two",
+      rating_usia: "13+",
+      sinopsis: "Paul Atreides bersatu dengan Chani dan bangsa Fremen untuk membalas dendam.",
+      poster_url: "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+      durasi_menit: 166,
+      id_category: createdCategories["CHAPTER 1 SOFA"].id_category,
+      status_tayang: "AKTIF",
+      metadata: { genre: "Sci-Fi, Adventure", platform: "Cinema / HBO" },
+    },
+    {
+      judul: "John Wick: Chapter 4",
+      rating_usia: "17+",
+      sinopsis: "John Wick mencari jalan untuk mengalahkan High Table demi kebebasannya.",
+      poster_url: "https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",
+      durasi_menit: 169,
+      id_category: createdCategories["VIP Smoking Edition"].id_category,
+      status_tayang: "AKTIF",
+      metadata: { genre: "Action, Thriller", platform: "Netflix" },
+    },
+    {
+      judul: "Tekken 8 Tournament (PS5)",
+      rating_usia: "13+",
+      sinopsis: "Pertarungan seru bersama teman di layar lebar dengan konsol PS5.",
+      poster_url: "https://via.placeholder.com/500x300/0f172a/3b82f6?text=TEKKEN+8+PS5",
+      durasi_menit: 90,
+      id_category: createdCategories["VIP Vape Edition"].id_category,
+      status_tayang: "AKTIF",
+      metadata: { genre: "Fighting, Game", platform: "PS5" },
+    },
+    {
+      judul: "Spirited Away",
+      rating_usia: "SU",
+      sinopsis: "Chihiro tersesat di dunia roh dan harus menyelamatkan orang tuanya.",
+      poster_url: "https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+      durasi_menit: 125,
+      id_category: createdCategories["ROOF AC"].id_category,
+      status_tayang: "AKTIF",
+      metadata: { genre: "Animation, Fantasy", platform: "Netflix" },
     },
   ];
 
