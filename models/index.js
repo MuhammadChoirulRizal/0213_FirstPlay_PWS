@@ -6,9 +6,18 @@ const env = process.env.NODE_ENV || "development";
 const config = { ...(configAll[env] || configAll.development), dialectModule: pg };
 
 let sequelize;
-const connectionUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-if (connectionUrl) {
-  sequelize = new Sequelize(connectionUrl, config);
+const rawUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+if (rawUrl) {
+  const cleanUrl = rawUrl.replace(/([?&])sslmode=[^&]*(&|$)/, "$1").replace(/[?&]$/, "");
+  sequelize = new Sequelize(cleanUrl, {
+    ...config,
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false,
+      },
+    },
+  });
 } else {
   sequelize = new Sequelize(config.database, config.username, config.password, config);
 }
