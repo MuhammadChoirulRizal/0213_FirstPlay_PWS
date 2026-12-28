@@ -1,6 +1,7 @@
 require("dotenv").config();
 
-const useSSL = process.env.DB_SSL === "true" || Boolean(process.env.DATABASE_URL);
+const connectionUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const useSSL = process.env.DB_SSL === "true" || Boolean(connectionUrl);
 
 const dialectOptions = useSSL
   ? {

@@ -5,8 +5,9 @@ const env = process.env.NODE_ENV || "development";
 const config = configAll[env] || configAll.development;
 
 let sequelize;
-if (config.use_env_variable && process.env[config.use_env_variable]) {
-  sequelize = new Sequelize(process.env[config.use_env_variable], config);
+const connectionUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+if (connectionUrl) {
+  sequelize = new Sequelize(connectionUrl, config);
 } else {
   sequelize = new Sequelize(config.database, config.username, config.password, config);
 }
