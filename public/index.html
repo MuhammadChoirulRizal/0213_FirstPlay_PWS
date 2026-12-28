@@ -231,6 +231,30 @@
     </div>
   </div>
 
+  <!-- Floating Chatbot -->
+  <button id="chatToggle" class="chat-toggle" title="Tanya FirstPlay Assistant">💬</button>
+  <div id="chatBox" class="chat-box hidden">
+    <div class="chat-header">
+      <div>
+        <strong>FirstPlay Assistant</strong>
+        <small style="display:block;color:var(--muted);font-size:0.72rem;">Tanya apa saja seputar FirstPlay</small>
+      </div>
+      <button class="modal-close" id="chatClose" style="position:static;">×</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+      <div class="chat-msg bot">Halo! Saya FirstPlay Assistant. Ada yang bisa saya bantu seputar ruangan, jadwal, film, atau cara booking?</div>
+    </div>
+    <div class="chat-quick">
+      <button type="button" class="chip" data-q="Jam buka FirstPlay?">Jam buka?</button>
+      <button type="button" class="chip" data-q="Harga ruangan?">Harga?</button>
+      <button type="button" class="chip" data-q="Cara booking?">Cara booking?</button>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input type="text" id="chatInput" placeholder="Ketik pertanyaan..." required />
+      <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+    </form>
+  </div>
+
   <script src="/app.js"></script>
 </body>
 </html>

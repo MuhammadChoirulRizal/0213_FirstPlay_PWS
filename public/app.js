@@ -441,6 +441,65 @@ window.deleteMovie = async (id) => {
   try { await apiFetch(`/movies/${id}`, { method: "DELETE" }); loadAdminData(); } catch (err) { showToast(err.message); }
 };
 
+// Chatbot Assistant
+const chatToggle = document.getElementById("chatToggle");
+const chatBox = document.getElementById("chatBox");
+const chatClose = document.getElementById("chatClose");
+const chatMessages = document.getElementById("chatMessages");
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
+
+chatToggle.onclick = () => chatBox.classList.toggle("hidden");
+chatClose.onclick = () => chatBox.classList.add("hidden");
+
+function getBotReply(text) {
+  const q = text.toLowerCase();
+  if (q.includes("jam") || q.includes("buka") || q.includes("tutup") || q.includes("operasional")) {
+    return "FirstPlay buka setiap hari pukul 10:00 – 03:00 WIB dengan interval slot 30 menit (mendukung pemesanan lintas tengah malam).";
+  }
+  if (q.includes("harga") || q.includes("tarif") || q.includes("biaya") || q.includes("bayar")) {
+    return "Tarif per kursi mulai Rp30.000 (ROOF AC), Rp35.000 (VIP Vape/Smoking), hingga Rp45.000 (CHAPTER 1 SOFA). Total harga otomatis dihitung berdasarkan jumlah kursi.";
+  }
+  if (q.includes("booking") || q.includes("pesan") || q.includes("cara")) {
+    return "Cara booking: 1) Login/Register sebagai Customer, 2) Pilih slot hijau (✓) di Papan Jadwal, 3) Pilih film & kursi ala bioskop, lalu klik Konfirmasi Booking!";
+  }
+  if (q.includes("ruang") || q.includes("vip") || q.includes("fasilitas") || q.includes("rokok") || q.includes("vape")) {
+    return "Kami punya VIP 1–8 (PS5/PS4, Netflix, YouTube — tersedia area VAPE ONLY & SMOKING), CHAPTER 1 SOFA (Private Room AC, NON-SMOKING), dan ROOF AC (ruang terbuka ber-AC).";
+  }
+  if (q.includes("batal") || q.includes("cancel") || q.includes("reschedule")) {
+    return "Anda bisa membatalkan pesanan melalui menu Bookings → klik tombol Batalkan pada pesanan Anda.";
+  }
+  if (q.includes("halo") || q.includes("hai") || q.includes("hi") || q.includes("pagi") || q.includes("siang") || q.includes("malam")) {
+    return "Halo! Senang bisa membantu. Silakan tanya soal jam buka, harga, fasilitas ruangan, atau cara booking di FirstPlay.";
+  }
+  return `Terima kasih atas pertanyaannya ("${text}"). Untuk informasi lebih lanjut, Anda bisa cek Papan Jadwal, Katalog Movies, atau hubungi Admin FirstPlay.`;
+}
+
+function appendChat(text, sender) {
+  const div = document.createElement("div");
+  div.className = `chat-msg ${sender}`;
+  div.textContent = text;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+chatForm.onsubmit = (e) => {
+  e.preventDefault();
+  const msg = chatInput.value.trim();
+  if (!msg) return;
+  appendChat(msg, "user");
+  chatInput.value = "";
+  setTimeout(() => appendChat(getBotReply(msg), "bot"), 250);
+};
+
+document.querySelectorAll(".chip").forEach((c) => {
+  c.onclick = () => {
+    const q = c.dataset.q;
+    appendChat(q, "user");
+    setTimeout(() => appendChat(getBotReply(q), "bot"), 250);
+  };
+});
+
 // Init
 updateAuthUI();
 loadCategories().then(() => {
