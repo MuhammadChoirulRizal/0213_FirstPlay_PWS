@@ -116,6 +116,7 @@ exports.createBooking = async (req, res) => {
       tanggal_tayang,
       jam_tayang,
       jam_selesai,
+      durasi_menit: reqDurasiMenit,
       nomor_kursi,
       jumlah_kursi,
       metadata,
@@ -125,6 +126,11 @@ exports.createBooking = async (req, res) => {
       return res.status(400).json({
         message: "id_movie, id_category, nama_ruang, tanggal_tayang, jam_tayang, dan nomor_kursi wajib diisi",
       });
+    }
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (tanggal_tayang < todayStr) {
+      return res.status(400).json({ message: "Tidak dapat memesan untuk tanggal yang sudah lewat" });
     }
 
     const category = await Category.findByPk(id_category);
@@ -139,8 +145,14 @@ exports.createBooking = async (req, res) => {
     }
 
     const startMin = timeToOpMinutes(jam_tayang);
-    const endMin = jam_selesai ? timeToOpMinutes(jam_selesai) : startMin + Number(movie.durasi_menit || 60);
-    const durasi_menit = Math.max(30, endMin - startMin);
+    let durasi_menit = 120;
+    if (reqDurasiMenit && !isNaN(Number(reqDurasiMenit))) {
+      durasi_menit = Math.max(30, Number(reqDurasiMenit));
+    } else if (jam_selesai) {
+      durasi_menit = Math.max(30, timeToOpMinutes(jam_selesai) - startMin);
+    } else {
+      durasi_menit = Math.max(30, Math.min(Number(movie.durasi_menit || 120), 240));
+    }
 
     const conflict = await hasSlotConflict({
       nama_ruang,

@@ -196,10 +196,10 @@
         <button type="submit" class="btn btn-primary">Masuk</button>
       </form>
       <form id="formRegister" class="auth-form hidden">
-        <input type="text" id="regNama" placeholder="Nama Lengkap" required />
+        <input type="text" id="regNama" placeholder="Nama Lengkap (hanya huruf)" pattern="[A-Za-z\s'.-]+" title="Nama hanya boleh berisi huruf" required />
         <input type="email" id="regEmail" placeholder="Email" required />
-        <input type="text" id="regTelepon" placeholder="No. Telepon" />
-        <input type="password" id="regPassword" placeholder="Password (min. 6 karakter)" required />
+        <input type="tel" id="regTelepon" placeholder="No. Telepon (hanya angka)" pattern="[0-9+\s-]+" title="Nomor telepon hanya boleh berisi angka" />
+        <input type="password" id="regPassword" placeholder="Password (min. 6 karakter)" minlength="6" required />
         <button type="submit" class="btn btn-primary">Daftar</button>
       </form>
     </div>
@@ -209,8 +209,9 @@
   <div id="bookingModal" class="modal hidden">
     <div class="modal-content">
       <button class="modal-close" id="closeBookingModal">×</button>
-      <h3 style="margin-bottom: 14px;">Buat Pemesanan Ruangan</h3>
+      <h3 id="bookingModalTitle" style="margin-bottom: 14px;">Buat Pemesanan Ruangan</h3>
       <form id="formBooking" class="auth-form">
+        <input type="hidden" id="editBookingId" />
         <input type="hidden" id="bookCategoryId" />
         <label>Ruangan</label>
         <input type="text" id="bookRoom" readonly />
@@ -218,6 +219,14 @@
         <input type="date" id="bookDate" required />
         <label>Jam Mulai</label>
         <input type="time" id="bookTime" required />
+        <label>Durasi Nonton / Sewa</label>
+        <select id="bookDuration" required>
+          <option value="60">1 Jam (60 menit)</option>
+          <option value="90">1.5 Jam (90 menit)</option>
+          <option value="120" selected>2 Jam (120 menit)</option>
+          <option value="180">3 Jam (180 menit)</option>
+          <option value="240">4 Jam (240 menit)</option>
+        </select>
         <label>Pilih Film / Layanan</label>
         <select id="bookMovie" required></select>
         <label>Pilih Kursi (seperti bioskop)</label>
@@ -226,7 +235,7 @@
         <input type="hidden" id="bookSeats" required />
         <label>Jumlah Kursi Terpilih</label>
         <input type="number" id="bookSeatCount" value="0" min="1" readonly />
-        <button type="submit" class="btn btn-primary" style="margin-top: 6px;">Konfirmasi Booking</button>
+        <button type="submit" id="btnSubmitBooking" class="btn btn-primary" style="margin-top: 6px;">Konfirmasi Booking</button>
       </form>
     </div>
   </div>

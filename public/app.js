@@ -131,13 +131,23 @@ document.getElementById("formLogin").onsubmit = async (e) => {
 
 document.getElementById("formRegister").onsubmit = async (e) => {
   e.preventDefault();
+  const nama = document.getElementById("regNama").value.trim();
+  const no_telepon = document.getElementById("regTelepon").value.trim();
+  if (!/^[A-Za-z\s'.-]+$/.test(nama)) {
+    showToast("Nama hanya boleh berisi huruf, tidak boleh angka!");
+    return;
+  }
+  if (no_telepon && !/^[0-9+\s-]+$/.test(no_telepon)) {
+    showToast("Nomor telepon hanya boleh berisi angka!");
+    return;
+  }
   try {
     const data = await apiFetch("/auth/register", {
       method: "POST",
       body: JSON.stringify({
-        nama: document.getElementById("regNama").value,
+        nama,
         email: document.getElementById("regEmail").value,
-        no_telepon: document.getElementById("regTelepon").value,
+        no_telepon,
         password: document.getElementById("regPassword").value,
       }),
     });
@@ -153,9 +163,20 @@ document.getElementById("formRegister").onsubmit = async (e) => {
   } catch (err) { showToast(err.message); }
 };
 
-// Schedule Board
+// Schedule Board (tanggal tidak boleh mundur)
+const todayISO = new Date().toISOString().slice(0, 10);
 const scheduleDateEl = document.getElementById("scheduleDate");
-scheduleDateEl.value = new Date().toISOString().slice(0, 10);
+const bookDateEl = document.getElementById("bookDate");
+scheduleDateEl.min = todayISO;
+scheduleDateEl.value = todayISO;
+if (bookDateEl) bookDateEl.min = todayISO;
+scheduleDateEl.onchange = () => {
+  if (scheduleDateEl.value < todayISO) {
+    scheduleDateEl.value = todayISO;
+    showToast("Tidak bisa memilih tanggal sebelumnya");
+  }
+  loadSchedule();
+};
 document.getElementById("btnRefreshSchedule").onclick = loadSchedule;
 
 async function loadSchedule() {
@@ -228,10 +249,12 @@ document.getElementById("movieCategoryFilter").onchange = loadMovies;
 // Booking Modal
 let selectedSeats = [];
 
-function renderSeatGrid(kapasitas = 8) {
-  selectedSeats = [];
-  document.getElementById("bookSeats").value = "";
-  document.getElementById("bookSeatCount").value = 0;
+let cachedBookings = [];
+
+function renderSeatGrid(kapasitas = 8, preselected = []) {
+  selectedSeats = [...preselected];
+  document.getElementById("bookSeats").value = selectedSeats.join(",");
+  document.getElementById("bookSeatCount").value = selectedSeats.length;
 
   const grid = document.getElementById("seatGrid");
   const rows = ["A", "B", "C", "D"];
@@ -243,7 +266,7 @@ function renderSeatGrid(kapasitas = 8) {
   }
 
   grid.innerHTML = seats
-    .map((s) => `<button type="button" class="seat-btn" data-seat="${s}">${s}</button>`)
+    .map((s) => `<button type="button" class="seat-btn ${selectedSeats.includes(s) ? "selected" : ""}" data-seat="${s}">${s}</button>`)
     .join("");
 
   grid.querySelectorAll(".seat-btn").forEach((btn) => {
@@ -275,33 +298,91 @@ window.openBookingModal = (idCat, room, date, time) => {
   const cat = cachedCategories.find((c) => c.id_category === idCat);
   renderSeatGrid(cat ? cat.kapasitas : 8);
 
+  document.getElementById("editBookingId").value = "";
+  document.getElementById("bookingModalTitle").textContent = "Buat Pemesanan Ruangan";
+  document.getElementById("btnSubmitBooking").textContent = "Konfirmasi Booking";
   document.getElementById("bookCategoryId").value = idCat;
   document.getElementById("bookRoom").value = room;
-  document.getElementById("bookDate").value = date;
+  document.getElementById("bookDate").value = date < todayISO ? todayISO : date;
+  document.getElementById("bookDate").min = todayISO;
   document.getElementById("bookTime").value = time;
-  document.getElementById("bookMovie").innerHTML = cachedMovies.map((m) => `<option value="${m.id_movie}">${m.judul} (${m.durasi_menit} mnt)</option>`).join("");
+  document.getElementById("bookDuration").value = "120";
+  document.getElementById("bookMovie").innerHTML = cachedMovies.map((m) => `<option value="${m.id_movie}">${m.judul}</option>`).join("");
+  document.getElementById("bookMovie").disabled = false;
   document.getElementById("bookingModal").classList.remove("hidden");
 };
+
+window.openEditBookingModal = (id) => {
+  const b = cachedBookings.find((x) => x.id_booking === id);
+  if (!b) return;
+  const cat = cachedCategories.find((c) => c.id_category === b.id_category);
+  const preSeats = String(b.nomor_kursi || "").split(",").map((s) => s.trim()).filter(Boolean);
+  renderSeatGrid(cat ? cat.kapasitas : 8, preSeats);
+
+  document.getElementById("editBookingId").value = b.id_booking;
+  document.getElementById("bookingModalTitle").textContent = `Edit Booking (${b.kode_booking})`;
+  document.getElementById("btnSubmitBooking").textContent = "Simpan Perubahan";
+  document.getElementById("bookCategoryId").value = b.id_category;
+  document.getElementById("bookRoom").value = b.nama_ruang;
+  document.getElementById("bookDate").value = b.tanggal_tayang;
+  document.getElementById("bookDate").min = todayISO;
+  document.getElementById("bookTime").value = String(b.jam_tayang).slice(0, 5);
+  document.getElementById("bookDuration").value = String(b.metadata?.durasi_menit || 120);
+  document.getElementById("bookMovie").innerHTML = cachedMovies.map((m) => `<option value="${m.id_movie}" ${m.id_movie === b.id_movie ? "selected" : ""}>${m.judul}</option>`).join("");
+  document.getElementById("bookMovie").disabled = true;
+  document.getElementById("bookingModal").classList.remove("hidden");
+};
+
 document.getElementById("closeBookingModal").onclick = () => document.getElementById("bookingModal").classList.add("hidden");
 
 document.getElementById("formBooking").onsubmit = async (e) => {
   e.preventDefault();
+  const editId = document.getElementById("editBookingId").value;
+  const tanggal = document.getElementById("bookDate").value;
+  if (tanggal < todayISO) {
+    showToast("Tidak dapat memesan untuk tanggal yang sudah lewat");
+    return;
+  }
+  const seatCount = Number(document.getElementById("bookSeatCount").value);
+  if (seatCount < 1) {
+    showToast("Pilih minimal 1 kursi terlebih dahulu");
+    return;
+  }
+  const durasi_menit = Number(document.getElementById("bookDuration").value);
+
   try {
-    await apiFetch("/bookings", {
-      method: "POST",
-      body: JSON.stringify({
-        id_category: document.getElementById("bookCategoryId").value,
-        nama_ruang: document.getElementById("bookRoom").value,
-        tanggal_tayang: document.getElementById("bookDate").value,
-        jam_tayang: document.getElementById("bookTime").value,
-        id_movie: document.getElementById("bookMovie").value,
-        nomor_kursi: document.getElementById("bookSeats").value,
-        jumlah_kursi: Number(document.getElementById("bookSeatCount").value),
-      }),
-    });
+    if (editId) {
+      await apiFetch(`/bookings/${editId}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          nama_ruang: document.getElementById("bookRoom").value,
+          tanggal_tayang: tanggal,
+          jam_tayang: document.getElementById("bookTime").value,
+          nomor_kursi: document.getElementById("bookSeats").value,
+          jumlah_kursi: seatCount,
+          metadata: { durasi_menit },
+        }),
+      });
+      showToast("Booking berhasil diperbarui!");
+    } else {
+      await apiFetch("/bookings", {
+        method: "POST",
+        body: JSON.stringify({
+          id_category: document.getElementById("bookCategoryId").value,
+          nama_ruang: document.getElementById("bookRoom").value,
+          tanggal_tayang: tanggal,
+          jam_tayang: document.getElementById("bookTime").value,
+          durasi_menit,
+          id_movie: document.getElementById("bookMovie").value,
+          nomor_kursi: document.getElementById("bookSeats").value,
+          jumlah_kursi: seatCount,
+        }),
+      });
+      showToast("Booking berhasil dibuat!");
+    }
     document.getElementById("bookingModal").classList.add("hidden");
-    showToast("Booking berhasil dibuat!");
     loadSchedule();
+    if (!document.getElementById("tab-bookings").classList.contains("hidden")) loadBookings();
   } catch (err) { showToast(err.message); }
 };
 
@@ -310,20 +391,21 @@ async function loadBookings() {
   try {
     const q = document.getElementById("bookingSearch").value;
     const res = await apiFetch(`/bookings?q=${encodeURIComponent(q)}`);
+    cachedBookings = res.data || [];
     const tbody = document.querySelector("#bookingsTable tbody");
-    tbody.innerHTML = (res.data || []).map((b) => `
+    tbody.innerHTML = cachedBookings.map((b) => `
       <tr>
         <td><strong>${b.kode_booking}</strong></td>
         <td>${b.user?.nama || "-"}</td>
         <td>${b.movie?.judul || "-"}</td>
         <td>${b.nama_ruang}</td>
-        <td>${b.tanggal_tayang} • ${String(b.jam_tayang).slice(0, 5)}</td>
+        <td>${b.tanggal_tayang} • ${String(b.jam_tayang).slice(0, 5)} (${Math.round((b.metadata?.durasi_menit || 120) / 60 * 10) / 10} jam)</td>
         <td>${b.nomor_kursi} (${b.jumlah_kursi})</td>
         <td>Rp${Number(b.total_harga).toLocaleString("id-ID")}</td>
         <td><span class="badge">${b.status_booking}</span> <span class="badge">${b.status_pembayaran}</span></td>
-        <td>
-          ${currentUser?.role === "ADMIN" ? `<button class="btn btn-primary btn-sm" onclick="confirmBooking('${b.id_booking}')">Konfirmasi</button>` : ""}
-          <button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.id_booking}')">${currentUser?.role === "ADMIN" ? "Hapus" : "Batalkan"}</button>
+        <td style="white-space:nowrap;">
+          ${currentUser?.role === "ADMIN" ? `<button class="btn btn-primary btn-sm" onclick="confirmBooking('${b.id_booking}')">Konfirmasi</button>` : `<button class="btn btn-secondary btn-sm" onclick="openEditBookingModal('${b.id_booking}')">Edit</button>`}
+          <button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.id_booking}')">Hapus</button>
         </td>
       </tr>
     `).join("");

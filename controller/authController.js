@@ -32,6 +32,12 @@ exports.register = async (req, res) => {
     if (!nama || !email || !password) {
       return res.status(400).json({ message: "Nama, email, dan password wajib diisi" });
     }
+    if (!/^[A-Za-z\s'.-]+$/.test(nama.trim())) {
+      return res.status(400).json({ message: "Nama hanya boleh berisi huruf, tidak boleh angka" });
+    }
+    if (no_telepon && !/^[0-9+\s-]+$/.test(String(no_telepon).trim())) {
+      return res.status(400).json({ message: "Nomor telepon hanya boleh berisi angka" });
+    }
     if (String(password).length < 6) {
       return res.status(400).json({ message: "Password minimal 6 karakter" });
     }
